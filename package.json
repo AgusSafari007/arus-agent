@@ -1,0 +1,22 @@
+{
+  "name": "arus-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ARUS — autonomous market agent with an ENSv2 identity, hard guardrails, and an HCS audit trail (ETHGlobal Agentic Markets).",
+  "scripts": {
+    "smoke:saucerswap": "node scripts/saucerswap-smoke.mjs",
+    "agent:dry-run": "node src/agent.mjs --dry-run --cycles 3 --force-oversize",
+    "topic:create": "node scripts/create-topic.mjs",
+    "swap:test": "node scripts/saucerswap-live-test.mjs",
+    "swap:direct": "node scripts/saucerswap-direct-swap.mjs",
+    "swap:v2": "node scripts/saucerswap-v2-swap.mjs",
+    "agent:live": "node src/agent.mjs --live --cycles 1",
+    "ens:subnames": "~/workspace/airdrop-wallet/venv/bin/python scripts/ens_subnames.py",
+    "uniswap:leg": "~/workspace/airdrop-wallet/venv/bin/python scripts/uniswap_leg.py"
+  },
+  "dependencies": {
+    "@hashgraph/hedera-agent-kit": "^4.2.0",
+    "hak-saucerswap-plugin": "^2.1.1"
+  }
+}

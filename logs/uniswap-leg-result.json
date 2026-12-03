@@ -1,0 +1,27 @@
+{
+ "venue": "uniswap-v3",
+ "chain": "base-sepolia",
+ "chainId": 84532,
+ "factory": "0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24",
+ "router": "0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4",
+ "fee": 3000,
+ "pool": "0x6a7BC2Bf18Bf3b8F4D0E713b2Ce7210E0a4D0546",
+ "seeded": {
+  "usdc": "10",
+  "safar": "1000",
+  "price": "1 USDC = 100 SAFAR"
+ },
+ "swapTx": "0x3cd8d21a5da966133e04f5ca3d65a4f4d37bb17ec0560ae59371a15a1a4f77de",
+ "amountIn": "1 USDC (Mock, Base Sepolia)",
+ "quotedOut": "90.6611 SAFAR",
+ "amountOut": "90.6611 SAFAR",
+ "basescanUrl": "https://sepolia.basescan.org/tx/0x3cd8d21a5da966133e04f5ca3d65a4f4d37bb17ec0560ae59371a15a1a4f77de",
+ "txs": {
+  "create_pool": "0xa5e2f34a12a06afc4262a830e8a1a63019e968e11f5089e6871ec4cf03c23d1f",
+  "approve_usdc_npm": "0xbef39be3a556d3d2284b4286a4bfb1df7d94712d1abdfe69c402abf3246e775e",
+  "approve_safar_npm": "0x653cbb845ad255a9eba8db8a449a85c9c275a3f291ad9c035e4e18417766ad18",
+  "mint_liquidity": "0x2a8b9cd5e6963b92976e09d239420d9a00442a153f985203b9d6d24ce9a4560f",
+  "approve_usdc_router": "0x258f753366019d9e1083bff4b95efa395bad529a407a382d13d0a586bfb453d5",
+  "swap": "0x3cd8d21a5da966133e04f5ca3d65a4f4d37bb17ec0560ae59371a15a1a4f77de"
+ }
+}

@@ -1,0 +1,5 @@
+.env
+node_modules/
+
+# Vendored third-party reference clone (ensdomains ens-cli, read-only research; never run)
+tools/

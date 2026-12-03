@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARUS — Autonomous Market Agent · Live Dashboard</title>
+<style>
+  :root{
+    --bg:#0b0f14; --card:#12181f; --card2:#0e141b; --line:#1f2a36;
+    --txt:#dbe4ee; --dim:#8fa3b8; --teal:#2dd4bf; --amber:#fbbf24;
+    --red:#f87171; --green:#4ade80; --violet:#a78bfa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#0d9488,#155e75);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#ecfeff}
+  h1{font-size:19px;margin:0;letter-spacing:.4px}
+  .sub{color:var(--dim);font-size:12.5px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--dim);background:var(--card)}
+  .chip b{color:var(--teal);font-weight:600}
+  main{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;padding:16px 22px 26px;max-width:1440px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+  .card.wide{grid-column:span 2}
+  @media (max-width:900px){.card.wide{grid-column:span 1}}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin:0 0 12px}
+  .card h2 .live{color:var(--teal);font-size:11px;letter-spacing:.5px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td{padding:5px 6px;border-bottom:1px dashed #1b2634;vertical-align:top}
+  td.k{color:var(--dim);width:34%;white-space:nowrap}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all}
+  a{color:var(--teal);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .entry{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:10px 12px;margin-bottom:9px}
+  .entry .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .entry .ts{color:var(--dim);font-size:12px;margin-left:auto}
+  .badge{font-size:11px;font-weight:700;letter-spacing:.6px;border-radius:6px;padding:2px 7px}
+  .b-cycle{background:#134e4a;color:#5eead4}
+  .b-swap{background:#3b2f63;color:#c4b5fd}
+  .b-ok{background:#14532d;color:#86efac}
+  .b-no{background:#5b1a1a;color:#fca5a5}
+  .b-paper{background:#3f3f46;color:#d4d4d8}
+  .entry p{margin:6px 0 0;color:#c3d0de;font-size:13px}
+  .entry .reasons{color:var(--red);font-size:12.5px;margin-top:4px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .stat{flex:1;min-width:90px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .stat .n{font-size:22px;font-weight:800}
+  .stat .l{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px}
+  ul.rules{margin:0;padding-left:18px;color:#c3d0de;font-size:13px}
+  ul.rules li{margin:3px 0}
+  .err{color:var(--red);font-size:12.5px}
+  .ok{color:var(--green)}
+  footer{padding:0 22px 22px;color:var(--dim);font-size:12px;max-width:1440px;margin:0 auto}
+  .spin{display:inline-block;width:11px;height:11px;border:2px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:s 1s linear infinite;vertical-align:-1px}
+  @keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">A</div>
+    <div>
+      <h1>ARUS — Autonomous Market Agent</h1>
+      <div class="sub">Guardrailed DeFi agent · every decision anchored to a public audit ledger</div>
+    </div>
+  </div>
+  <div class="chips">
+    <span class="chip">Identity <b>arusmarkets.eth</b> (ENSv2 · Sepolia)</span>
+    <span class="chip">Execution <b>SaucerSwap V2</b> (Hedera Testnet)</span>
+    <span class="chip">Second leg <b>Uniswap v3</b> (Base Sepolia)</span>
+    <span class="chip">Audit <b>HCS 0.0.11711462</b></span>
+  </div>
+</header>
+
+<main>
+  <!-- ENS IDENTITY -->
+  <section class="card">
+    <h2>ENSv2 Identity — arusmarkets.eth <span class="live" id="ens-status">· resolving…</span></h2>
+    <table id="ens-table"><tbody>
+      <tr><td class="k">Owner</td><td class="mono" id="ens-owner">…</td></tr>
+      <tr><td class="k">Resolver</td><td class="mono" id="ens-resolver">…</td></tr>
+      <tr><td class="k">ETH address</td><td class="mono" id="ens-addr">…</td></tr>
+    </tbody></table>
+    <table id="ens-texts" style="margin-top:8px"><tbody></tbody></table>
+    <h2 style="margin-top:16px">Fleet subnames</h2>
+    <table id="ens-subs"><tbody>
+      <tr><td class="k">trader.</td><td id="sub-trader">…</td></tr>
+      <tr><td class="k">treasury.</td><td id="sub-treasury">…</td></tr>
+      <tr><td class="k">signal.</td><td id="sub-signal">…</td></tr>
+    </tbody></table>
+    <p class="sub" style="margin-top:10px">Record editing for <span class="mono">trader.</span> is delegated via ENSv2 Enhanced
+    Access Control to a dedicated trader key — it can update its own status record without holding the parent name.</p>
+  </section>
+
+  <!-- GUARDRAILS -->
+  <section class="card">
+    <h2>Deterministic Guardrails — live tally from the ledger</h2>
+    <div class="stats">
+      <div class="stat"><div class="n" id="st-approved" style="color:var(--green)">–</div><div class="l">Approved</div></div>
+      <div class="stat"><div class="n" id="st-rejected" style="color:var(--red)">–</div><div class="l">Rejected</div></div>
+      <div class="stat"><div class="n" id="st-executed" style="color:var(--teal)">–</div><div class="l">Executed</div></div>
+      <div class="stat"><div class="n" id="st-swaps" style="color:var(--violet)">–</div><div class="l">Real swaps</div></div>
+    </div>
+    <ul class="rules">
+      <li>Pair allowlist: <b>WHBAR/USDC</b> only</li>
+      <li>Per-trade cap: min(10% of treasury, <b>$50</b>)</li>
+      <li>Expected-slippage cap: <b>100 bps</b></li>
+      <li>Daily stop: cumulative daily loss cap <b>5%</b> of treasury</li>
+      <li>The LLM writes the rationale only — it cannot size, route, or approve a trade</li>
+    </ul>
+    <p class="sub" style="margin-top:10px">Watch the ledger: the forced oversize trade is <b>rejected by the guardrails</b> and never reaches the router.</p>
+  </section>
+
+  <!-- HCS LEDGER -->
+  <section class="card wide">
+    <h2>Decision Ledger — HCS topic 0.0.11711462 <span class="live" id="hcs-status">· loading…</span></h2>
+    <div id="ledger"></div>
+  </section>
+
+  <!-- VENUES -->
+  <section class="card">
+    <h2>Venues &amp; Treasury</h2>
+    <table><tbody>
+      <tr><td class="k">Hedera account</td><td class="mono"><a href="https://hashscan.io/testnet/account/0.0.11711429" target="_blank" rel="noopener">0.0.11711429</a></td></tr>
+      <tr><td class="k">HBAR balance</td><td id="hbar-bal">…</td></tr>
+      <tr><td class="k">USDC (testnet)</td><td id="usdc-bal">…</td></tr>
+      <tr><td class="k">SaucerSwap V2 router</td><td class="mono"><a href="https://hashscan.io/testnet/contract/0.0.1414040" target="_blank" rel="noopener">0.0.1414040</a></td></tr>
+      <tr><td class="k">V2 pool (fee 0.3%)</td><td class="mono"><a href="https://hashscan.io/testnet/contract/0.0.9283328" target="_blank" rel="noopener">0.0.9283328</a> · WHBAR/USDC</td></tr>
+      <tr><td class="k">Uniswap v3 pool</td><td id="uni-pool">…</td></tr>
+      <tr><td class="k">Uniswap swap</td><td id="uni-swap">…</td></tr>
+    </tbody></table>
+    <p class="sub" style="margin-top:10px">Testnets only. Keys never leave the agent host; this page makes read-only calls to public RPC / mirror endpoints.</p>
+  </section>
+</main>
+
+<footer>
+  ARUS · ETHGlobal Agentic Markets · Identity on ENSv2 (Sepolia) · Decisions on Hedera Consensus Service ·
+  Execution on SaucerSwap V2 (Hedera testnet) + Uniswap v3 (Base Sepolia) · Page auto-refreshes the ledger every 30 s.
+</footer>
+
+<script>
+"use strict";
+/* ---------- tiny ABI helpers (selectors precomputed) ---------- */
+const SEL = {
+  findResolver: "a1cbcbaf",   // findResolver(bytes)
+  resolve: "9061b923",        // resolve(bytes,bytes) — ENSIP-10
+  textNode: "59d1d43c",       // text(bytes32,string) — read profile (node-keyed)
+  addrNode: "f1cb7e06",       // addr(bytes32,uint256)
+  getSubregistry: "35af6216", // getSubregistry(string)
+  findOwner: "63560a8e",      // findOwner(string)
+};
+const UNIVERSAL_RESOLVER = "0x24e1d8e068620b647ca097f961a61055f4f42d72";
+const ETH_REGISTRY = "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4";
+const SEPOLIA_RPCS = [
+  "https://ethereum-sepolia-rpc.publicnode.com",
+  "https://rpc.sepolia.org",
+  "https://sepolia.drpc.org",
+];
+const MIRROR = "https://testnet.mirrornode.hedera.com";
+const TOPIC = "0.0.11711462";
+const ACCOUNT = "0.0.11711429";
+
+const enc = new TextEncoder(), dec = new TextDecoder();
+const hexToBytes = h => { h = h.replace(/^0x/, ""); const b = new Uint8Array(h.length / 2); for (let i = 0; i < b.length; i++) b[i] = parseInt(h.substr(i * 2, 2), 16); return b; };
+const bytesToHex = b => [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+const word = n => { const b = new Uint8Array(32); let v = BigInt(n); for (let i = 31; i >= 0 && v > 0n; i--) { b[i] = Number(v & 255n); v >>= 8n; } return b; };
+const cat = (...parts) => { const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out; };
+const pad32 = b => { const out = new Uint8Array(Math.ceil(b.length / 32) * 32 || 32); out.set(b); return out; };
+const encBytes = b => cat(word(b.length), pad32(b));
+const encString = s => encBytes(enc.encode(s));
+function dnsEncode(name) {
+  const parts = [];
+  for (const label of name.split(".")) { const b = enc.encode(label); parts.push(new Uint8Array([b.length]), b); }
+  parts.push(new Uint8Array([0]));
+  return cat(...parts);
+}
+function readWord(bytes, off) { let v = 0n; for (let i = 0; i < 32; i++) v = (v << 8n) | BigInt(bytes[off + i]); return v; }
+function decodeString(ret, at = 0) {
+  const off = Number(readWord(ret, at));
+  const len = Number(readWord(ret, at + off));
+  return dec.decode(ret.slice(at + off + 32, at + off + 32 + len));
+}
+function decodeBytes(ret, at = 0) {
+  const off = Number(readWord(ret, at));
+  const len = Number(readWord(ret, at + off));
+  return ret.slice(at + off + 32, at + off + 32 + len);
+}
+async function ethCall(to, dataBytes) {
+  const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to, data: "0x" + bytesToHex(dataBytes) }, "latest"] });
+  let lastErr;
+  for (const rpc of SEPOLIA_RPCS) {
+    try {
+      const r = await fetch(rpc, { method: "POST", headers: { "Content-Type": "application/json" }, body });
+      const j = await r.json();
+      if (j.result) return hexToBytes(j.result);
+      lastErr = new Error(JSON.stringify(j.error || j));
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error("all RPCs failed");
+}
+const callBytes1 = (to, sel, argBytes) => ethCall(to, cat(hexToBytes(sel), word(32), encBytes(argBytes)));
+async function findResolver(name) {
+  const ret = await callBytes1(UNIVERSAL_RESOLVER, SEL.findResolver, dnsEncode(name));
+  return "0x" + bytesToHex(ret.slice(12, 32));
+}
+/* Reads go through the Universal Resolver's resolve(bytes,bytes): the ENSv2
+   read profile is node-keyed (text(bytes32,string)), unlike the name-keyed
+   write profile. Verified live against arusmarkets.eth. */
+async function urResolve(name, inner) {
+  const dns = dnsEncode(name);
+  const data = cat(hexToBytes(SEL.resolve), word(64), word(64 + 32 + pad32(dns).length), encBytes(dns), encBytes(inner));
+  const ret = await ethCall(UNIVERSAL_RESOLVER, data);
+  return decodeBytes(ret); // payload = inner call's return data
+}
+async function resolverText(_resolver, name, key) {
+  const inner = cat(hexToBytes(SEL.textNode), namehash(name), word(64), encString(key));
+  const payload = await urResolve(name, inner);
+  return decodeString(payload);
+}
+async function resolverAddr(_resolver, name) {
+  const inner = cat(hexToBytes(SEL.addrNode), namehash(name), word(60));
+  const payload = await urResolve(name, inner);
+  const b = decodeBytes(payload);
+  return b.length >= 20 ? "0x" + bytesToHex(b.slice(b.length - 20)) : "—";
+}
+async function registryOwner(registry, label) {
+  const ret = await callBytes1(registry, SEL.findOwner, enc.encode(label));
+  return "0x" + bytesToHex(ret.slice(12, 32));
+}
+async function getSubregistry(label) {
+  const ret = await callBytes1(ETH_REGISTRY, SEL.getSubregistry, enc.encode(label));
+  return "0x" + bytesToHex(ret.slice(12, 32));
+}
+/* ---------- keccak-256 (needed for namehash) ---------- */
+const K_RC = ["0000000000000001","0000000000008082","800000000000808a","8000000080008000","000000000000808b","0000000080000001","8000000080008081","8000000000008009","000000000000008a","0000000000000088","0000000080008009","000000008000000a","000000008000808b","800000000000008b","8000000000008089","8000000000008003","8000000000008002","8000000000000080","000000000000800a","800000008000000a","8000000080008081","8000000000008080","0000000080000001","8000000080008008"].map(h => BigInt("0x" + h));
+const K_ROT = [0,1,62,28,27, 36,44,6,55,20, 3,10,43,25,39, 41,45,15,21,8, 18,2,61,56,14];
+const M64 = (1n << 64n) - 1n;
+const rotl = (v, r) => r === 0 ? v : (((v << BigInt(r)) | (v >> BigInt(64 - r))) & M64);
+function keccakF(s) {
+  for (let round = 0; round < 24; round++) {
+    const C = [], D = [];
+    for (let x = 0; x < 5; x++) C[x] = s[x] ^ s[x + 5] ^ s[x + 10] ^ s[x + 15] ^ s[x + 20];
+    for (let x = 0; x < 5; x++) D[x] = C[(x + 4) % 5] ^ rotl(C[(x + 1) % 5], 1);
+    for (let i = 0; i < 25; i++) s[i] ^= D[i % 5];
+    const B = new Array(25);
+    for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++)
+      B[y + 5 * ((2 * x + 3 * y) % 5)] = rotl(s[x + 5 * y], K_ROT[x + 5 * y]);
+    for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++)
+      s[x + 5 * y] = B[x + 5 * y] ^ ((~B[(x + 1) % 5 + 5 * y]) & B[(x + 2) % 5 + 5 * y]);
+    s[0] ^= K_RC[round];
+  }
+}
+function keccak256(data) {
+  const RATE = 136, s = new Array(25).fill(0n);
+  const padded = new Uint8Array(Math.ceil((data.length + 1) / RATE) * RATE);
+  padded.set(data); padded[data.length] = 0x01; padded[padded.length - 1] |= 0x80;
+  for (let off = 0; off < padded.length; off += RATE) {
+    for (let i = 0; i < RATE / 8; i++) {
+      let lane = 0n;
+      for (let j = 7; j >= 0; j--) lane = (lane << 8n) | BigInt(padded[off + i * 8 + j]);
+      s[i] ^= lane;
+    }
+    keccakF(s);
+  }
+  const out = new Uint8Array(32);
+  for (let i = 0; i < 4; i++) { let lane = s[i]; for (let j = 0; j < 8; j++) { out[i * 8 + j] = Number(lane & 255n); lane >>= 8n; } }
+  return out;
+}
+function namehash(name) {
+  let node = new Uint8Array(32);
+  if (name) for (const label of name.split(".").reverse())
+    node = keccak256(cat(node, keccak256(enc.encode(label))));
+  return node;
+}
+const short = a => a && a.length > 14 ? a.slice(0, 8) + "…" + a.slice(-6) : a;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------- ENS panel ---------- */
+const TEXT_KEYS = ["description", "mcp", "a2a", "hedera.account", "hcs.topic", "payment.preferred", "url"];
+async function loadEns() {
+  const st = document.getElementById("ens-status");
+  try {
+    const resolver = await findResolver("arusmarkets.eth");
+    document.getElementById("ens-resolver").innerHTML =
+      `<a href="https://sepolia.etherscan.io/address/${resolver}" target="_blank" rel="noopener">${resolver}</a>`;
+    const subregistry = await getSubregistry("arusmarkets");
+    const owner = await registryOwner(ETH_REGISTRY, "arusmarkets");
+    document.getElementById("ens-owner").textContent = owner;
+    document.getElementById("ens-addr").textContent = await resolverAddr(resolver, "arusmarkets.eth");
+    const rows = [];
+    for (const k of TEXT_KEYS) {
+      try {
+        const v = await resolverText(resolver, "arusmarkets.eth", k);
+        if (v) rows.push(`<tr><td class="k mono">${esc(k)}</td><td>${esc(v)}</td></tr>`);
+      } catch { /* record unset */ }
+    }
+    document.querySelector("#ens-texts tbody").innerHTML = rows.join("");
+    // subnames: owners live in the name's UserRegistry subregistry
+    for (const label of ["trader", "treasury", "signal"]) {
+      const el = document.getElementById("sub-" + label);
+      try {
+        const o = await registryOwner(subregistry, label);
+        el.innerHTML = `<span class="mono">${short(o)}</span> <span class="sub">owner</span>`;
+      } catch { el.textContent = "—"; }
+    }
+    // trader status — written by the delegated trader key itself
+    try {
+      const tResolver = await findResolver("trader.arusmarkets.eth");
+      const status = await resolverText(tResolver, "trader.arusmarkets.eth", "status");
+      if (status) document.getElementById("sub-trader").innerHTML += `<br><span class="sub">status:</span> ${esc(status)}`;
+    } catch { /* optional */ }
+    st.textContent = "· live"; st.className = "live ok";
+  } catch (e) {
+    st.innerHTML = '· <span class="err">RPC unreachable — retrying</span>';
+  }
+}
+
+/* ---------- HCS ledger ---------- */
+function entryHtml(m) {
+  const e = m.entry;
+  const when = new Date(m.consensusTimestamp * 1000).toLocaleString();
+  const seq = m.sequenceNumber;
+  if (e.kind === "genesis") {
+    return `<div class="entry"><div class="row"><span class="badge b-cycle">GENESIS</span>
+      <b>ARUS audit ledger created</b><span class="ts">#${seq} · ${when}</span></div>
+      <p>Agent account <span class="mono">${esc(e.account || "")}</span> · topic <span class="mono">${esc(e.topic || TOPIC)}</span></p></div>`;
+  }
+  if (e.type === "swap" || e.type === "uniswap-swap") {
+    const url = e.hashScanUrl || e.basescanUrl || "#";
+    return `<div class="entry"><div class="row"><span class="badge b-swap">${e.type === "swap" ? "SWAP" : "UNISWAP"}</span>
+      <b>${esc(e.pair || "MockUSDC/SAFAR")}</b><span>${esc(e.amountIn || "")} → <b>${esc(e.amountOut || "")}</b></span>
+      <span class="ts">#${seq} · ${when}</span></div>
+      <p>Venue ${esc(e.venue || "")} · <a href="${url}" target="_blank" rel="noopener">tx ${esc(short(e.txId || e.swapTx || ""))}</a></p></div>`;
+  }
+  const v = e.verdict || {};
+  const ex = e.execution || {};
+  const verdictBadge = v.approved
+    ? (ex.executed ? '<span class="badge b-ok">EXECUTED</span>' : '<span class="badge b-paper">APPROVED · PAPER</span>')
+    : '<span class="badge b-no">REJECTED</span>';
+  const size = e.proposal ? `$${Number(e.proposal.sizeUsd).toFixed(2)} ${esc(e.proposal.side)}` : "";
+  const reasons = (!v.approved && v.reasons && v.reasons.length)
+    ? `<div class="reasons">Guardrail rejection: ${v.reasons.map(esc).join("; ")}</div>` : "";
+  const execLine = ex.executed
+    ? `<p>Filled: ${esc(ex.amountIn || "")} → <b>${esc(ex.amountOut || "")}</b> · <a href="${esc(ex.hashScanUrl || "#")}" target="_blank" rel="noopener">HashScan tx</a></p>`
+    : (ex.gateReason ? `<p class="sub">Execution gate: ${esc(ex.gateReason)}</p>` : "");
+  return `<div class="entry"><div class="row"><span class="badge b-cycle">CYCLE ${esc(e.cycle ?? "")}</span>
+    <b>${esc(e.proposal?.pair || "WHBAR/USDC")}</b><span>${size}</span>${verdictBadge}
+    <span class="ts">#${seq} · ${when}</span></div>
+    <p>${esc(e.rationale || "")}</p>${reasons}${execLine}</div>`;
+}
+async function loadLedger() {
+  const st = document.getElementById("hcs-status");
+  try {
+    const r = await fetch(`${MIRROR}/api/v1/topics/${TOPIC}/messages?order=asc&limit=100`);
+    const j = await r.json();
+    // HCS chunks messages >1KB: reassemble by initial transaction id.
+    const groups = new Map();
+    for (const m of j.messages || []) {
+      const ci = m.chunk_info || {};
+      const key = ci.initial_transaction_id
+        ? `${ci.initial_transaction_id.account_id}@${ci.initial_transaction_id.transaction_valid_start}`
+        : `seq-${m.sequence_number}`;
+      if (!groups.has(key)) groups.set(key, { parts: [], first: m });
+      groups.get(key).parts.push({ n: ci.number || 1, raw: Uint8Array.from(atob(m.message), c => c.charCodeAt(0)) });
+    }
+    const msgs = [...groups.values()].map(g => {
+      const bytes = cat(...g.parts.sort((a, b) => a.n - b.n).map(p => p.raw));
+      let entry = null;
+      try { entry = JSON.parse(dec.decode(bytes)); } catch { /* non-JSON */ }
+      return { entry, consensusTimestamp: Number(g.first.consensus_timestamp), sequenceNumber: g.first.sequence_number };
+    }).filter(m => m.entry).reverse();
+    document.getElementById("ledger").innerHTML = msgs.map(entryHtml).join("") || '<p class="sub">No entries yet.</p>';
+    let ap = 0, rj = 0, ex = 0, sw = 0;
+    for (const m of msgs) {
+      if (m.entry.type === "swap" || m.entry.type === "uniswap-swap") { sw++; continue; }
+      if (m.entry.verdict?.approved) ap++; else if (m.entry.verdict) rj++;
+      if (m.entry.execution?.executed) ex++;
+    }
+    document.getElementById("st-approved").textContent = ap;
+    document.getElementById("st-rejected").textContent = rj;
+    document.getElementById("st-executed").textContent = ex;
+    document.getElementById("st-swaps").textContent = sw;
+    st.textContent = "· live"; st.className = "live ok";
+  } catch (e) {
+    st.innerHTML = '· <span class="err">mirror unreachable</span>';
+  }
+}
+
+/* ---------- venues ---------- */
+async function loadBalances() {
+  try {
+    const r = await fetch(`${MIRROR}/api/v1/accounts/${ACCOUNT}`);
+    const j = await r.json();
+    document.getElementById("hbar-bal").textContent = (j.balance.balance / 1e8).toFixed(4) + " HBAR";
+    const usdc = (j.balance.tokens || []).find(t => t.token_id === "0.0.5449");
+    document.getElementById("usdc-bal").textContent = usdc ? (usdc.balance / 1e6).toFixed(4) + " USDC" : "0";
+  } catch { /* keep placeholders */ }
+  try {
+    const r = await fetch("../logs/uniswap-leg-result.json");
+    if (r.ok) {
+      const u = await r.json();
+      document.getElementById("uni-pool").innerHTML =
+        `<span class="mono"><a href="https://sepolia.basescan.org/address/${u.pool}" target="_blank" rel="noopener">${short(u.pool)}</a></span> · MockUSDC/SAFAR (Base Sepolia)`;
+      document.getElementById("uni-swap").innerHTML =
+        `${esc(u.amountIn)} → <b>${esc(u.amountOut)}</b> · <a href="${esc(u.basescanUrl)}" target="_blank" rel="noopener">BaseScan tx</a>`;
+    } else throw new Error("no result file");
+  } catch {
+    document.getElementById("uni-pool").textContent = "see logs/uniswap-leg-result.json";
+    document.getElementById("uni-swap").textContent = "—";
+  }
+}
+
+loadEns(); loadLedger(); loadBalances();
+setInterval(loadLedger, 30000);
+setInterval(loadBalances, 60000);
+</script>
+</body>
+</html>
