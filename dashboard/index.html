@@ -154,8 +154,8 @@ const UNIVERSAL_RESOLVER = "0x24e1d8e068620b647ca097f961a61055f4f42d72";
 const ETH_REGISTRY = "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4";
 const SEPOLIA_RPCS = [
   "https://ethereum-sepolia-rpc.publicnode.com",
-  "https://rpc.sepolia.org",
-  "https://sepolia.drpc.org",
+  "https://gateway.tenderly.co/public/sepolia",
+  "https://eth-sepolia.api.onfinality.io/public",
 ];
 const MIRROR = "https://testnet.mirrornode.hedera.com";
 const TOPIC = "0.0.11711462";
@@ -189,13 +189,19 @@ function decodeBytes(ret, at = 0) {
 async function ethCall(to, dataBytes) {
   const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to, data: "0x" + bytesToHex(dataBytes) }, "latest"] });
   let lastErr;
-  for (const rpc of SEPOLIA_RPCS) {
-    try {
-      const r = await fetch(rpc, { method: "POST", headers: { "Content-Type": "application/json" }, body });
-      const j = await r.json();
-      if (j.result) return hexToBytes(j.result);
-      lastErr = new Error(JSON.stringify(j.error || j));
-    } catch (e) { lastErr = e; }
+  // Two passes over the endpoint list: public RPCs rate-limit bursts, and a
+  // single transient 429 must not blank the identity panel.
+  for (let pass = 0; pass < 2; pass++) {
+    for (const rpc of SEPOLIA_RPCS) {
+      try {
+        const r = await fetch(rpc, { method: "POST", headers: { "Content-Type": "application/json" }, body });
+        if (!r.ok) { lastErr = new Error(rpc + " HTTP " + r.status); continue; }
+        const j = await r.json();
+        if (j.result) return hexToBytes(j.result);
+        lastErr = new Error(JSON.stringify(j.error || j));
+      } catch (e) { lastErr = e; }
+    }
+    if (pass === 0) await new Promise(res => setTimeout(res, 800));
   }
   throw lastErr || new Error("all RPCs failed");
 }
